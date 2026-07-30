@@ -1,17 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 
 type ChipType = "Spreadsheets" | "Shared Drives" | "Email Threads" | "Generic CRM" | "Others";
 type TagType = "Deal Registration" | "Partner Tiers" | "Rewards & Payouts" | "Enablement" | "Analytics";
 
 interface NodeItem {
   text: string;
-  icon: JSX.Element;
+  icon: ReactNode;
 }
 
 interface MigrationTab {
-  chipIcon: JSX.Element;
+  chipIcon: ReactNode;
   nodes: NodeItem[];
   title: string;
   subtitle: string;
