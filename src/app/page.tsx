@@ -435,7 +435,9 @@ export default function Home() {
             </div>
 
             <div className="flow-center">
-              <span>AX</span>
+              <div className="flow-center-inner">
+                <img src="/logo.png" alt="AlignX Logo" className="flow-center-logo" />
+              </div>
             </div>
 
             {/* Flow Connection Lines (Right: AX -> Output Card) */}
