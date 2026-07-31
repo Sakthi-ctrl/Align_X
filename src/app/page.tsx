@@ -280,7 +280,7 @@ export default function Home() {
             <a href="#">Pricing</a>
           </nav>
           <div className="nav-right">
-            <a className="btn btn-outline" href="#">
+            <a className="btn btn-outline" href="/login">
               Login
             </a>
             <a className="btn btn-outline" href="/request-demo">
