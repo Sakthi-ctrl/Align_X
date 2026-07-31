@@ -17,6 +17,14 @@ const sora = Sora({
 export const metadata: Metadata = {
   title: "AlignX ChannelOS — Partner Relationship Management",
   description: "One platform to align your partners, accelerate deal registration, and scale revenue.",
+  icons: {
+    icon: [
+      { url: "/X-logo.png" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+    shortcut: "/X-logo.png",
+    apple: "/X-logo.png",
+  },
 };
 
 import ChatWidget from "@/components/ChatWidget";
