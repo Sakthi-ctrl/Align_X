@@ -283,7 +283,7 @@ export default function Home() {
             <a className="btn btn-outline" href="#">
               Login
             </a>
-            <a className="btn btn-outline" href="#">
+            <a className="btn btn-outline" href="/request-demo">
               Book a Demo
             </a>
             <a className="btn btn-primary" href="#">
@@ -856,7 +856,7 @@ export default function Home() {
           pipeline, and payouts in one place from day one.
         </p>
         <div className="cta-ctas">
-          <a className="btn btn-primary" href="#">
+          <a className="btn btn-primary" href="/request-demo">
             Book a Demo
           </a>
           <a className="btn btn-ghost-light" href="#">
@@ -905,7 +905,7 @@ export default function Home() {
               <a href="#">About</a>
               <a href="#">Careers</a>
               <a href="#">Contact</a>
-              <a href="#">Book a Demo</a>
+              <a href="/request-demo">Book a Demo</a>
             </div>
           </div>
           <div className="foot-bottom">
