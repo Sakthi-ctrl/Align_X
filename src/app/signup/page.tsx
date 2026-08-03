@@ -219,19 +219,35 @@ export default function SignupPage() {
   // --- Validation Helpers ---
   const isEmailValid = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
-  const isStep3Valid =
-    firstName.trim() !== "" &&
-    lastName.trim() !== "" &&
-    email.trim() !== "" &&
-    isEmailValid(email) &&
-    jobTitle.trim() !== "" &&
-    companyName.trim() !== "" &&
-    password.trim().length >= 6;
-
   // --- Submit Handler ---
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isStep3Valid || isLoading) return;
+    if (isLoading) return;
+
+    if (!firstName.trim() || !lastName.trim()) {
+      setFormError("Please enter your First Name and Last Name.");
+      return;
+    }
+
+    if (!email.trim() || !isEmailValid(email)) {
+      setFormError("Please enter a valid work email address.");
+      return;
+    }
+
+    if (!companyName.trim()) {
+      setFormError("Please enter your Company Name.");
+      return;
+    }
+
+    if (!password.trim() || password.trim().length < 6) {
+      setFormError("Please create a password that is at least 6 characters long.");
+      return;
+    }
+
+    // Default optional / unselected fields
+    const effectiveJobTitle = jobTitle.trim() || "Channel Partner Admin";
+    const effectiveRole = selectedRole || "Partner Admin";
+    const effectiveModules = selectedModules.length > 0 ? selectedModules : ["Deal Registration"];
 
     setFormError("");
     setIsLoading(true);
@@ -241,12 +257,12 @@ export default function SignupPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          selectedModules,
-          partnerRole: selectedRole,
+          selectedModules: effectiveModules,
+          partnerRole: effectiveRole,
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           email: email.trim(),
-          jobTitle: jobTitle.trim(),
+          jobTitle: effectiveJobTitle,
           companyName: companyName.trim(),
           password: password.trim(),
         }),
@@ -263,7 +279,7 @@ export default function SignupPage() {
         setFormError(data.message || "Failed to initialize workspace trial.");
       }
     } catch {
-      setFormError("Network error while creating account. Please try again.");
+      setFormError("Network error. Please check your internet connection.");
     } finally {
       setIsLoading(false);
     }
@@ -624,7 +640,7 @@ export default function SignupPage() {
                   <button
                     type="submit"
                     className="signup-primary-btn"
-                    disabled={!isStep3Valid || isLoading}
+                    disabled={isLoading}
                   >
                     {isLoading ? (
                       <>
