@@ -497,6 +497,18 @@
 
 /* Mobile responsive full sheet (<640px) */
 @media (max-width: 640px) {
+  .alignx-chat-launcher {
+    bottom: 16px;
+    right: 16px;
+    width: 52px;
+    height: 52px;
+  }
+
+  .alignx-launcher-img {
+    width: 36px;
+    height: 36px;
+  }
+
   .alignx-chat-panel {
     bottom: 0;
     right: 0;

@@ -2,20 +2,18 @@
 
 import React, { useState, useId } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AuthShell from "@/components/AuthShell";
 
 /**
  * AUTH BACKEND INTEGRATION SCAFFOLD (LOGIN):
  * This Next.js page handles client-side validation and submits authentication
  * payloads to the backend API route at POST /api/auth/login.
- *
- * PRODUCTION NOTE:
- * Replace this scaffold with your production identity provider (e.g. NextAuth.js / Auth.js,
- * Clerk, Auth0, or WorkOS). Dual-purpose identifier accepts work emails (user@company.com)
- * or multi-tenant workspace subdomains (company.alignx.io).
  */
 
 export default function LoginPage() {
+  const router = useRouter();
+
   // Accessibility Form Field IDs
   const identifierId = useId();
   const passwordId = useId();
@@ -34,17 +32,12 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [authSuccessMsg, setAuthSuccessMsg] = useState("");
 
-  // Validate either work email or workspace subdomain
+  // Validate work email, workspace subdomain, or organization name
   const validateIdentifier = (val: string) => {
     const trimmed = val.trim();
     if (!trimmed) return "Email or Workspace URL is required.";
-    
-    // Check if it's a workspace subdomain (e.g. acme or acme.alignx.io) or email
-    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
-    const isSubdomain = /^[a-zA-Z0-9-.]+(\.alignx\.io)?$/.test(trimmed);
-
-    if (!isEmail && !isSubdomain) {
-      return "Please enter a valid work email (e.g. alex@company.com) or workspace URL (e.g. company.alignx.io).";
+    if (trimmed.length < 2) {
+      return "Please enter a valid work email or workspace URL.";
     }
     return "";
   };
@@ -62,10 +55,18 @@ export default function LoginPage() {
 
   const handleStep2Submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password) {
+    const trimmedPwd = password.trim();
+
+    if (!trimmedPwd) {
       setPasswordError("Password is required.");
       return;
     }
+
+    if (trimmedPwd.length < 6) {
+      setPasswordError("Invalid password. Password must be at least 6 characters long.");
+      return;
+    }
+
     setPasswordError("");
     setIsLoading(true);
 
@@ -80,8 +81,10 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        setAuthSuccessMsg(`Logged in successfully as ${identifier.trim()}! Redirecting to workspace...`);
-        // In real app: router.push("/dashboard");
+        setAuthSuccessMsg(`Logged in successfully as ${identifier.trim()}!`);
+        setTimeout(() => {
+          router.push("/");
+        }, 1200);
       } else {
         setPasswordError(data.message || "Invalid credentials provided.");
       }
@@ -98,8 +101,34 @@ export default function LoginPage() {
       subheading="Log in to your partner workspace"
     >
       {authSuccessMsg ? (
-        <div style={{ background: "#ECFDF5", border: "1px solid #A7F3D0", padding: "16px", borderRadius: "12px", color: "#065F46", fontSize: "14px", fontWeight: 600, textAlign: "center" }}>
-          ✓ {authSuccessMsg}
+        <div style={{ background: "#ECFDF5", border: "1.5px solid #A7F3D0", padding: "24px 20px", borderRadius: "16px", color: "#065F46", fontSize: "14px", fontWeight: 600, textAlign: "center", boxShadow: "0 10px 25px rgba(16, 185, 129, 0.12)" }}>
+          <div style={{ width: "44px", height: "44px", borderRadius: "50%", background: "#10B981", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px", fontSize: "20px" }}>
+            ✓
+          </div>
+          <div style={{ fontSize: "17px", fontWeight: 800, color: "#065F46", marginBottom: "6px" }}>
+            Logged in Successfully!
+          </div>
+          <p style={{ margin: "0 0 16px", color: "#047857", fontSize: "13.5px", fontWeight: 500 }}>
+            Authenticated as <strong>{identifier.trim()}</strong>. Redirecting to workspace...
+          </p>
+          <Link
+            href="/"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              padding: "10px 20px",
+              borderRadius: "999px",
+              background: "#2F5FDE",
+              color: "#FFFFFF",
+              textDecoration: "none",
+              fontWeight: 700,
+              fontSize: "13.5px",
+            }}
+          >
+            Go to Localhost Home →
+          </Link>
         </div>
       ) : (
         <>

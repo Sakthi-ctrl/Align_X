@@ -298,7 +298,7 @@ export default function Home() {
             <a className="btn btn-outline" href="/request-demo">
               Book a Demo
             </a>
-            <a className="btn btn-primary" href="#">
+            <a className="btn btn-primary" href="/signup">
               Start Free Trial
             </a>
             {/* Mobile Hamburger Toggle Button */}
@@ -369,7 +369,7 @@ export default function Home() {
           <a className="btn btn-outline" href="/request-demo" onClick={() => setIsMobileMenuOpen(false)}>
             Book a Demo
           </a>
-          <a className="btn btn-primary" href="#" onClick={() => setIsMobileMenuOpen(false)}>
+          <a className="btn btn-primary" href="/signup" onClick={() => setIsMobileMenuOpen(false)}>
             Start Free Trial →
           </a>
         </div>
@@ -500,7 +500,7 @@ export default function Home() {
               ))}
             </div>
 
-            {/* Flow Connection Lines (Left: Nodes -> AX) */}
+            {/* Flow Connection Lines (Left: Nodes -> AX for Desktop) */}
             <div className="flow-lines-left">
               <svg width="90" height="196" viewBox="0 0 90 196" fill="none">
                 <defs>
@@ -516,13 +516,27 @@ export default function Home() {
               </svg>
             </div>
 
+            {/* Mobile Vertical Flow Arrow 1 */}
+            <div className="flow-mobile-connector" aria-hidden="true">
+              <svg width="24" height="32" viewBox="0 0 24 32" fill="none">
+                <path d="M12 2V26M12 26L5 19M12 26L19 19" stroke="#2F5FDE" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+
             <div className="flow-center">
               <div className="flow-center-inner">
                 <img src="/logo.png" alt="AlignX Logo" className="flow-center-logo" />
               </div>
             </div>
 
-            {/* Flow Connection Lines (Right: AX -> Output Card) */}
+            {/* Mobile Vertical Flow Arrow 2 */}
+            <div className="flow-mobile-connector" aria-hidden="true">
+              <svg width="24" height="32" viewBox="0 0 24 32" fill="none">
+                <path d="M12 2V26M12 26L5 19M12 26L19 19" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+
+            {/* Flow Connection Lines (Right: AX -> Output Card for Desktop) */}
             <div className="flow-lines-right">
               <svg width="80" height="196" viewBox="0 0 80 196" fill="none">
                 <defs>
@@ -941,7 +955,7 @@ export default function Home() {
           <a className="btn btn-primary" href="/request-demo">
             Book a Demo
           </a>
-          <a className="btn btn-ghost-light" href="#">
+          <a className="btn btn-ghost-light" href="/signup">
             Start Free Trial
           </a>
         </div>
