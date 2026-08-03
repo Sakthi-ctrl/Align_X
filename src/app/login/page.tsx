@@ -1,103 +1,66 @@
 "use client";
 
-import React, { useState, useEffect, useId, useRef } from "react";
+import React, { useState, useId } from "react";
 import Link from "next/link";
-import "./login.css";
+import AuthShell from "@/components/AuthShell";
 
 /**
- * AUTH BACKEND INTEGRATION SCAFFOLD:
- * In a production Next.js application, replace this client-side state machine with your
- * authentication provider of choice (e.g. NextAuth.js / Auth.js, Clerk, Auth0, or a custom REST route).
+ * AUTH BACKEND INTEGRATION SCAFFOLD (LOGIN):
+ * This Next.js page handles client-side validation and submits authentication
+ * payloads to the backend API route at POST /api/auth/login.
  *
- * EXPECTED REQUEST / RESPONSE SHAPE:
- * Step 1: POST /api/auth/check-email { email: string } -> { exists: boolean, ssoEnabled: boolean }
- * Step 2: POST /api/auth/login { email: string, password: string } -> { success: boolean, token: string, user: Object }
- *
- * SUCCESS REDIRECT:
- * router.push("/dashboard");
+ * PRODUCTION NOTE:
+ * Replace this scaffold with your production identity provider (e.g. NextAuth.js / Auth.js,
+ * Clerk, Auth0, or WorkOS). Dual-purpose identifier accepts work emails (user@company.com)
+ * or multi-tenant workspace subdomains (company.alignx.io).
  */
-
-interface CarouselSlide {
-  badge: string;
-  title: string;
-  description: string;
-  mockupType: "deal" | "partner" | "rewards";
-}
-
-const CAROUSEL_SLIDES: CarouselSlide[] = [
-  {
-    badge: "NEW",
-    title: "Deal registration, reimagined",
-    description:
-      "Register a deal in seconds and track it from Discovery to Delivered & Invoiced, in the view your team already thinks in.",
-    mockupType: "deal",
-  },
-  {
-    badge: "INSIGHTS",
-    title: "Partner health, at a glance",
-    description:
-      "See every partner's tier, region, and revenue attainment in one live dashboard.",
-    mockupType: "partner",
-  },
-  {
-    badge: "GAMIFICATION",
-    title: "Rewards that drive engagement",
-    description:
-      "Points, badges, and leaderboards tied directly to real pipeline milestones.",
-    mockupType: "rewards",
-  },
-];
 
 export default function LoginPage() {
   // Accessibility Form Field IDs
-  const emailId = useId();
+  const identifierId = useId();
   const passwordId = useId();
-  const emailErrorId = useId();
+  const identifierErrorId = useId();
   const passwordErrorId = useId();
 
-  // Step state: 1 = Email, 2 = Password
+  // Multi-step form state: 1 = Identifier (Email/Workspace), 2 = Password
   const [step, setStep] = useState<1 | 2>(1);
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
   // Validation & Loading States
-  const [emailError, setEmailError] = useState("");
+  const [identifierError, setIdentifierError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [authSuccessMsg, setAuthSuccessMsg] = useState("");
 
-  // Carousel State
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  // Validate either work email or workspace subdomain
+  const validateIdentifier = (val: string) => {
+    const trimmed = val.trim();
+    if (!trimmed) return "Email or Workspace URL is required.";
+    
+    // Check if it's a workspace subdomain (e.g. acme or acme.alignx.io) or email
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    const isSubdomain = /^[a-zA-Z0-9-.]+(\.alignx\.io)?$/.test(trimmed);
 
-  // Auto-advance carousel every 7 seconds (pauses on hover)
-  useEffect(() => {
-    if (isHovered) return;
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % CAROUSEL_SLIDES.length);
-    }, 7000);
-    return () => clearInterval(interval);
-  }, [isHovered]);
-
-  const validateEmail = (e: string) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+    if (!isEmail && !isSubdomain) {
+      return "Please enter a valid work email (e.g. alex@company.com) or workspace URL (e.g. company.alignx.io).";
+    }
+    return "";
   };
 
   const handleStep1Submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) {
-      setEmailError("Work email address is required.");
+    const error = validateIdentifier(identifier);
+    if (error) {
+      setIdentifierError(error);
       return;
     }
-    if (!validateEmail(email.trim())) {
-      setEmailError("Please enter a valid work email address (e.g. alex@company.com).");
-      return;
-    }
-    setEmailError("");
+    setIdentifierError("");
     setStep(2);
   };
 
-  const handleStep2Submit = (e: React.FormEvent) => {
+  const handleStep2Submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!password) {
       setPasswordError("Password is required.");
@@ -106,291 +69,210 @@ export default function LoginPage() {
     setPasswordError("");
     setIsLoading(true);
 
-    // Simulate backend authentication request
-    setTimeout(() => {
+    try {
+      // POST to scaffolded authentication backend API
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier: identifier.trim(), password }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setAuthSuccessMsg(`Logged in successfully as ${identifier.trim()}! Redirecting to workspace...`);
+        // In real app: router.push("/dashboard");
+      } else {
+        setPasswordError(data.message || "Invalid credentials provided.");
+      }
+    } catch {
+      setPasswordError("Authentication request failed. Please check your network connection.");
+    } finally {
       setIsLoading(false);
-      alert(`Authenticated successfully as ${email}! Redirecting to dashboard...`);
-    }, 1200);
+    }
   };
 
-  const currentSlide = CAROUSEL_SLIDES[activeSlide];
-
   return (
-    <main className="login-root">
-      {/* MOBILE CONDENSED TOP BANNER (<1024px) */}
-      <div className="mobile-banner-strip">
-        <span className="mobile-banner-badge">NEW</span>
-        <span>{currentSlide.title}</span>
-        <Link href="/request-demo" className="mobile-banner-link">
-          Learn more →
-        </Link>
-      </div>
-
-      <div className="login-split-container">
-        {/* LEFT COLUMN (Form Area, ~45% Width) */}
-        <div className="login-left-col">
-          {/* Brand Header */}
-          <div className="login-brand-header">
-            <Link href="/" className="login-logo-link">
-              <img src="/logo.png" alt="AlignX Logo" className="login-logo-img" />
-            </Link>
-          </div>
-
-          {/* Login Form Box */}
-          <div className="login-form-box">
-            <h1 className="login-heading">Welcome to AlignX ChannelOS</h1>
-            <p className="login-subheading">Login to your account</p>
-
-            {step === 1 ? (
-              /* STEP 1: EMAIL ENTRY */
-              <form onSubmit={handleStep1Submit} noValidate>
-                <div className="form-group">
-                  <div className="form-label-row">
-                    <label htmlFor={emailId} className="field-label">
-                      Organization or Work Email *
-                    </label>
-                    <Link href="/forgot-org" className="link-forgot">
-                      Forgot org name?
-                    </Link>
-                  </div>
-
-                  <input
-                    id={emailId}
-                    type="email"
-                    className={`form-input ${emailError ? "has-error" : ""}`}
-                    placeholder="alex@company.com"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (emailError) setEmailError("");
-                    }}
-                    aria-describedby={emailError ? emailErrorId : undefined}
-                    autoFocus
-                  />
-                  {emailError && (
-                    <div id={emailErrorId} className="inline-error" role="alert">
-                      {emailError}
-                    </div>
-                  )}
+    <AuthShell
+      heading="Welcome to AlignX ChannelOS"
+      subheading="Log in to your partner workspace"
+    >
+      {authSuccessMsg ? (
+        <div style={{ background: "#ECFDF5", border: "1px solid #A7F3D0", padding: "16px", borderRadius: "12px", color: "#065F46", fontSize: "14px", fontWeight: 600, textAlign: "center" }}>
+          ✓ {authSuccessMsg}
+        </div>
+      ) : (
+        <>
+          {step === 1 ? (
+            /* STEP 1: EMAIL OR WORKSPACE URL ENTRY */
+            <form onSubmit={handleStep1Submit} noValidate>
+              <div className="form-group">
+                <div className="form-label-row">
+                  <label htmlFor={identifierId} className="field-label">
+                    Email or Workspace URL
+                  </label>
+                  <Link href="/forgot-workspace" className="link-forgot">
+                    Forgot your workspace?
+                  </Link>
                 </div>
 
-                <button type="submit" className="btn-login-primary">
-                  Continue with Password →
+                <input
+                  id={identifierId}
+                  type="text"
+                  className={`form-input ${identifierError ? "has-error" : ""}`}
+                  placeholder="you@company.com or yourcompany.alignx.io"
+                  value={identifier}
+                  onChange={(e) => {
+                    setIdentifier(e.target.value);
+                    if (identifierError) setIdentifierError("");
+                  }}
+                  aria-describedby={identifierError ? identifierErrorId : undefined}
+                  autoFocus
+                  autoComplete="username"
+                />
+                {identifierError && (
+                  <div id={identifierErrorId} className="inline-error" role="alert">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    {identifierError}
+                  </div>
+                )}
+              </div>
+
+              <button type="submit" className="btn-primary-pill">
+                <span>Continue with Password</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </form>
+          ) : (
+            /* STEP 2: PASSWORD ENTRY */
+            <form onSubmit={handleStep2Submit} noValidate>
+              {/* Workspace / Identifier Indicator */}
+              <div className="step-email-badge">
+                <span className="user-identifier-text">{identifier}</span>
+                <button
+                  type="button"
+                  className="btn-change-identifier"
+                  onClick={() => {
+                    setStep(1);
+                    setPasswordError("");
+                  }}
+                >
+                  Change
                 </button>
-              </form>
-            ) : (
-              /* STEP 2: PASSWORD ENTRY */
-              <form onSubmit={handleStep2Submit} noValidate>
-                {/* Email Badge & Edit Trigger */}
-                <div className="step-2-email-badge">
-                  <span className="user-email-text">{email}</span>
+              </div>
+
+              <div className="form-group">
+                <div className="form-label-row">
+                  <label htmlFor={passwordId} className="field-label">
+                    Password
+                  </label>
+                  <Link href="/forgot-password" className="link-forgot">
+                    Forgot password?
+                  </Link>
+                </div>
+
+                <div className="input-wrapper">
+                  <input
+                    id={passwordId}
+                    type={showPassword ? "text" : "password"}
+                    className={`form-input ${passwordError ? "has-error" : ""}`}
+                    placeholder="••••••••••••"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (passwordError) setPasswordError("");
+                    }}
+                    aria-describedby={passwordError ? passwordErrorId : undefined}
+                    autoFocus
+                    autoComplete="current-password"
+                  />
                   <button
                     type="button"
-                    className="btn-change-email"
-                    onClick={() => {
-                      setStep(1);
-                      setPasswordError("");
-                    }}
+                    className="toggle-pwd-btn"
+                    onClick={() => setShowPassword(!showPassword)}
+                    title={showPassword ? "Hide password" : "Show password"}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    Change
+                    {showPassword ? (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                        <line x1="1" y1="1" x2="23" y2="23" />
+                      </svg>
+                    ) : (
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    )}
                   </button>
                 </div>
-
-                <div className="form-group">
-                  <div className="form-label-row">
-                    <label htmlFor={passwordId} className="field-label">
-                      Password *
-                    </label>
-                    <Link href="/forgot-password" className="link-forgot">
-                      Forgot password?
-                    </Link>
+                {passwordError && (
+                  <div id={passwordErrorId} className="inline-error" role="alert">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <circle cx="12" cy="12" r="10" />
+                      <line x1="12" y1="8" x2="12" y2="12" />
+                      <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    {passwordError}
                   </div>
+                )}
+              </div>
 
-                  <div className="input-wrapper">
-                    <input
-                      id={passwordId}
-                      type={showPassword ? "text" : "password"}
-                      className={`form-input ${passwordError ? "has-error" : ""}`}
-                      placeholder="••••••••••••"
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        if (passwordError) setPasswordError("");
-                      }}
-                      aria-describedby={passwordError ? passwordErrorId : undefined}
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      className="toggle-pwd-btn"
-                      onClick={() => setShowPassword(!showPassword)}
-                      title={showPassword ? "Hide password" : "Show password"}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                          <line x1="1" y1="1" x2="23" y2="23" />
-                        </svg>
-                      ) : (
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
-                  {passwordError && (
-                    <div id={passwordErrorId} className="inline-error" role="alert">
-                      {passwordError}
-                    </div>
-                  )}
-                </div>
+              <button
+                type="submit"
+                className="btn-primary-pill"
+                disabled={isLoading}
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="spinner-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <circle cx="12" cy="12" r="10" strokeDasharray="32" strokeDashoffset="10" />
+                    </svg>
+                    <span>Authenticating…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Log in</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                      <polyline points="12 5 19 12 12 19" />
+                    </svg>
+                  </>
+                )}
+              </button>
+            </form>
+          )}
 
-                <button
-                  type="submit"
-                  className="btn-login-primary"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Authenticating…" : "Log in →"}
-                </button>
-              </form>
-            )}
+          {/* DIVIDER ROW */}
+          <div className="divider-row">
+            <span className="divider-text">or</span>
+          </div>
 
-            {/* DIVIDER ROW */}
-            <div className="divider-row">
-              <span className="divider-text">or</span>
-            </div>
+          {/* SECONDARY SSO BUTTON */}
+          {/* Note: Real SSO integration routes to your identity provider's SAML/OIDC host (e.g. WorkOS, Auth0, Azure AD) */}
+          <Link href="/login/sso" className="btn-sso-outline">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F5FDE" strokeWidth="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            </svg>
+            Continue with SSO
+          </Link>
 
-            {/* SECONDARY SSO BUTTON */}
-            <Link href="/login/sso" className="btn-sso-outline">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2f5fde" strokeWidth="2.2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              </svg>
-              Continue with Enterprise SSO
+          {/* CROSS LINK TO SIGNUP */}
+          <p className="auth-cross-prompt">
+            Don&apos;t have an account?{" "}
+            <Link href="/signup" className="link-blue-bold">
+              Sign up
             </Link>
-
-            {/* FOOTER SIGNUP PROMPT */}
-            <p className="login-footer-note">
-              Don&apos;t have an account?{" "}
-              <Link href="/request-demo" className="link-demo">
-                Book a demo
-              </Link>
-            </p>
-          </div>
-
-          {/* Bottom Copyright */}
-          <div className="login-bottom-copyright">
-            © 2026 AlignX ChannelOS. All Rights Reserved.
-          </div>
-        </div>
-
-        {/* RIGHT COLUMN (Soft Gradient & Interactive Mockup Carousel, ~55% Width) */}
-        <div
-          className="login-right-col"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          <div className="carousel-content-box">
-            <span className="carousel-eyebrow">{currentSlide.badge}</span>
-            <h2 className="carousel-title">{currentSlide.title}</h2>
-            <p className="carousel-desc">{currentSlide.description}</p>
-
-            {/* Floating White UI Mockup Card */}
-            <div className="mockup-card-frame">
-              {currentSlide.mockupType === "deal" && (
-                <div>
-                  <div className="mockup-header">
-                    <span className="mockup-title">Register Deal — Enterprise Tier</span>
-                    <span className="mockup-status-tag">Draft</span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Stage:</span>
-                    <span className="mockup-val">Discovery &amp; Evaluation</span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Partner:</span>
-                    <span className="mockup-val">Redington Global</span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Est. Deal Value:</span>
-                    <span className="mockup-val" style={{ color: "#2f5fde" }}>
-                      $245,000 ARR
-                    </span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Est. Close Date:</span>
-                    <span className="mockup-val">Aug 28, 2026</span>
-                  </div>
-                </div>
-              )}
-
-              {currentSlide.mockupType === "partner" && (
-                <div>
-                  <div className="mockup-header">
-                    <span className="mockup-title">Partner Health &amp; Attainment</span>
-                    <span className="mockup-status-tag" style={{ background: "#eaf0ff", color: "#2f5fde" }}>
-                      Q3 Active
-                    </span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Gold Tier Status:</span>
-                    <span className="mockup-val">120% Target Achieved</span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Active Pipeline:</span>
-                    <span className="mockup-val" style={{ color: "#2f5fde" }}>
-                      $1.8M ARR (14 Deals)
-                    </span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Certifications:</span>
-                    <span className="mockup-val">8 Sales Architects</span>
-                  </div>
-                </div>
-              )}
-
-              {currentSlide.mockupType === "rewards" && (
-                <div>
-                  <div className="mockup-header">
-                    <span className="mockup-title">Rewards &amp; Spiff Payouts</span>
-                    <span className="mockup-status-tag" style={{ background: "#fef3c7", color: "#d97706" }}>
-                      Top Performer
-                    </span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Quarterly Rebate Earned:</span>
-                    <span className="mockup-val" style={{ color: "#10b981" }}>
-                      +$18,500
-                    </span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">MDF Claims Approved:</span>
-                    <span className="mockup-val">3 Campaigns ($45,000)</span>
-                  </div>
-                  <div className="mockup-row">
-                    <span className="mockup-lbl">Leaderboard Rank:</span>
-                    <span className="mockup-val">#1 Global Channel</span>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Slide Navigation Dots */}
-            <div className="carousel-indicators">
-              {CAROUSEL_SLIDES.map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`dot-btn ${activeSlide === idx ? "active" : ""}`}
-                  onClick={() => setActiveSlide(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
+          </p>
+        </>
+      )}
+    </AuthShell>
   );
 }

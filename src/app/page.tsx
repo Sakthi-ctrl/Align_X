@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, ReactNode } from "react";
+import { useState, useEffect, ReactNode } from "react";
 
 type ChipType = "Spreadsheets" | "Shared Drives" | "Email Threads" | "Generic CRM" | "Others";
 type TagType = "Deal Registration" | "Partner Tiers" | "Rewards & Payouts" | "Enablement" | "Analytics";
@@ -252,6 +252,18 @@ export default function Home() {
     "Tell us what you manage — deal registration, partner tiers, rewards…"
   );
   const [isVideoModalOpen, setIsVideoModalOpen] = useState<boolean>(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
+
+  // Close mobile drawer on Escape key press or screen resize
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileMenuOpen]);
 
   const handleTagClick = (tag: TagType) => {
     setActiveTag(tag);
@@ -289,9 +301,79 @@ export default function Home() {
             <a className="btn btn-primary" href="#">
               Start Free Trial
             </a>
+            {/* Mobile Hamburger Toggle Button */}
+            <button
+              type="button"
+              className={`mobile-menu-btn ${isMobileMenuOpen ? "open" : ""}`}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              aria-label="Toggle Navigation Menu"
+              aria-expanded={isMobileMenuOpen}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
           </div>
         </div>
       </header>
+
+      {/* Mobile Slide-Out Navigation Drawer */}
+      <div
+        className={`mobile-nav-overlay ${isMobileMenuOpen ? "open" : ""}`}
+        onClick={() => setIsMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <aside className={`mobile-nav-drawer ${isMobileMenuOpen ? "open" : ""}`} aria-label="Mobile Navigation">
+        <div>
+          <div className="mobile-drawer-header">
+            <a href="#" className="logo" onClick={() => setIsMobileMenuOpen(false)}>
+              <img src="/logo.png" alt="AlignX" className="logo-img" style={{ height: "42px" }} />
+            </a>
+            <button
+              type="button"
+              className="mobile-drawer-close"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-label="Close Navigation"
+            >
+              ✕
+            </button>
+          </div>
+          <nav className="mobile-nav-links">
+            <a href="#features" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Platform</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#teams" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Solutions</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#security" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Security &amp; Admin</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Resources</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Pricing</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+          </nav>
+        </div>
+
+        <div className="mobile-drawer-cta">
+          <a className="btn btn-outline" href="/login" onClick={() => setIsMobileMenuOpen(false)}>
+            Login to Workspace
+          </a>
+          <a className="btn btn-outline" href="/request-demo" onClick={() => setIsMobileMenuOpen(false)}>
+            Book a Demo
+          </a>
+          <a className="btn btn-primary" href="#" onClick={() => setIsMobileMenuOpen(false)}>
+            Start Free Trial →
+          </a>
+        </div>
+      </aside>
 
       {/* ---------------- HERO ---------------- */}
       <section className="hero">
