@@ -57,45 +57,43 @@ export async function POST(req: Request) {
     const subdomainIn = `${cleanSubdomain}.alignx.in`;
 
     // 2. Save Trial Signup Record & User Password in Supabase Backend DB
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")) {
-      try {
-        // Insert into trial_signups (with password_hash or fallback)
-        const signupPayload: Record<string, unknown> = {
-          first_name: firstName.trim(),
-          last_name: lastName.trim(),
-          email: cleanEmail,
-          job_title: jobTitle.trim(),
-          company_name: cleanCompany,
-          partner_role: partnerRole,
-          selected_modules: selectedModules,
-          created_at: new Date().toISOString(),
-        };
+    try {
+      // Insert into trial_signups (with password_hash or fallback)
+      const signupPayload: Record<string, unknown> = {
+        first_name: firstName.trim(),
+        last_name: lastName.trim(),
+        email: cleanEmail,
+        job_title: jobTitle.trim(),
+        company_name: cleanCompany,
+        partner_role: partnerRole,
+        selected_modules: selectedModules,
+        created_at: new Date().toISOString(),
+      };
 
-        // Try inserting with password_hash
-        const { error: dbError } = await supabase
-          .from("trial_signups")
-          .insert([{ ...signupPayload, password_hash: cleanPwd }]);
+      // Try inserting with password_hash
+      const { error: dbError } = await supabase
+        .from("trial_signups")
+        .insert([{ ...signupPayload, password_hash: cleanPwd }]);
 
-        if (dbError && dbError.message.includes("password_hash")) {
-          // Fallback if column not yet added
-          await supabase.from("trial_signups").insert([signupPayload]);
-        }
-
-        // Register user credentials into user_logins so user can log in immediately on /login
-        const { error: loginError } = await supabase
-          .from("user_logins")
-          .insert([
-            { identifier: cleanEmail, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
-            { identifier: subdomainIo, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
-            { identifier: subdomainIn, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
-          ]);
-
-        if (loginError) {
-          console.warn("[Supabase user_logins insert notice]", loginError.message);
-        }
-      } catch (err) {
-        console.warn("[Supabase Backend Notice]", err);
+      if (dbError && dbError.message.includes("password_hash")) {
+        // Fallback if column not yet added
+        await supabase.from("trial_signups").insert([signupPayload]);
       }
+
+      // Register user credentials into user_logins so user can log in immediately on /login
+      const { error: loginError } = await supabase
+        .from("user_logins")
+        .insert([
+          { identifier: cleanEmail, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
+          { identifier: subdomainIo, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
+          { identifier: subdomainIn, password_hash: cleanPwd, login_at: new Date().toISOString(), status: "authenticated" },
+        ]);
+
+      if (loginError) {
+        console.warn("[Supabase user_logins insert notice]", loginError.message);
+      }
+    } catch (err) {
+      console.warn("[Supabase Backend Notice]", err);
     }
 
     console.log("[AlignX Signup & Password Created]", {

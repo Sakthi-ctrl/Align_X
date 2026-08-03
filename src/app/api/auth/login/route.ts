@@ -38,53 +38,51 @@ export async function POST(request: Request) {
     const trimmedIdentifier = identifier.trim().toLowerCase();
 
     // 3. Supabase Backend Password Check & Logging
-    if (process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder")) {
-      try {
-        // Query latest user_logins record for this workspace/email
-        const { data: existingLogs } = await supabase
-          .from("user_logins")
-          .select("password_hash, status")
-          .eq("identifier", trimmedIdentifier)
-          .order("login_at", { ascending: false })
-          .limit(1);
+    try {
+      // Query latest user_logins record for this workspace/email
+      const { data: existingLogs } = await supabase
+        .from("user_logins")
+        .select("password_hash, status")
+        .eq("identifier", trimmedIdentifier)
+        .order("login_at", { ascending: false })
+        .limit(1);
 
-        if (existingLogs && existingLogs.length > 0) {
-          const lastPassword = existingLogs[0].password_hash;
+      if (existingLogs && existingLogs.length > 0) {
+        const lastPassword = existingLogs[0].password_hash;
 
-          // Check if typed password matches the established password for this workspace
-          if (lastPassword && lastPassword !== password) {
-            // Log failed attempt in Supabase
-            await supabase.from("user_logins").insert([
-              {
-                identifier: trimmedIdentifier,
-                password_hash: password,
-                login_at: new Date().toISOString(),
-                status: "failed_wrong_password",
-              },
-            ]);
+        // Check if typed password matches the established password for this workspace
+        if (lastPassword && lastPassword !== password) {
+          // Log failed attempt in Supabase
+          await supabase.from("user_logins").insert([
+            {
+              identifier: trimmedIdentifier,
+              password_hash: password,
+              login_at: new Date().toISOString(),
+              status: "failed_wrong_password",
+            },
+          ]);
 
-            return NextResponse.json(
-              {
-                success: false,
-                message: `Incorrect password for ${trimmedIdentifier}. Please enter the correct password or click "Forgot password?".`,
-              },
-              { status: 401 }
-            );
-          }
+          return NextResponse.json(
+            {
+              success: false,
+              message: `Incorrect password for ${trimmedIdentifier}. Please enter the correct password or click "Forgot password?".`,
+            },
+            { status: 401 }
+          );
         }
-
-        // Save successful authentication record into Supabase DB
-        await supabase.from("user_logins").insert([
-          {
-            identifier: trimmedIdentifier,
-            password_hash: password,
-            login_at: new Date().toISOString(),
-            status: "authenticated",
-          },
-        ]);
-      } catch (err) {
-        console.warn("[Supabase Auth Check Notice]", err);
       }
+
+      // Save successful authentication record into Supabase DB
+      await supabase.from("user_logins").insert([
+        {
+          identifier: trimmedIdentifier,
+          password_hash: password,
+          login_at: new Date().toISOString(),
+          status: "authenticated",
+        },
+      ]);
+    } catch (err) {
+      console.warn("[Supabase Auth Check Notice]", err);
     }
 
     console.log("[AlignX Auth Success]", {
