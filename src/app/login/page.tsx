@@ -81,7 +81,27 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
-        setAuthSuccessMsg(`Logged in successfully as ${identifier.trim()}!`);
+        const rawIdentifier = identifier.trim();
+        const userName = rawIdentifier.includes("@")
+          ? rawIdentifier.split("@")[0].replace(/[^a-zA-Z0-9]/g, " ")
+          : rawIdentifier.replace(/\.(alignx\.(io|in)|com|org|co)$/, "");
+
+        const formattedName = userName.charAt(0).toUpperCase() + userName.slice(1);
+
+        const userObj = {
+          name: formattedName || "Partner Admin",
+          email: rawIdentifier,
+          company: data.user?.workspace ? `${data.user.workspace} Workspace` : rawIdentifier,
+          workspaceUrl: rawIdentifier,
+          isLoggedIn: true,
+        };
+        try {
+          localStorage.setItem("alignx_user", JSON.stringify(userObj));
+        } catch (e) {
+          console.warn("Session storage error", e);
+        }
+
+        setAuthSuccessMsg(`Logged in successfully as ${rawIdentifier}!`);
         setTimeout(() => {
           router.push("/");
         }, 1200);

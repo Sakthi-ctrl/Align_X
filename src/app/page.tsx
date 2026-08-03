@@ -254,6 +254,47 @@ export default function Home() {
   const [isVideoModalOpen, setIsVideoModalOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
+  // User Profile Session State
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    email: string;
+    company: string;
+    workspaceUrl: string;
+    isLoggedIn: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("alignx_user");
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && (parsed.isLoggedIn || parsed.name || parsed.email)) {
+          setCurrentUser(parsed);
+        }
+      }
+    } catch (e) {
+      console.warn("Error reading user session", e);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem("alignx_user");
+    } catch (e) {
+      console.warn("Logout error", e);
+    }
+    setCurrentUser(null);
+  };
+
+  const getInitials = (name?: string) => {
+    if (!name) return "AX";
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  };
+
   // Close mobile drawer on Escape key press or screen resize
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -292,15 +333,72 @@ export default function Home() {
             <a href="#">Pricing</a>
           </nav>
           <div className="nav-right">
-            <a className="btn btn-outline" href="/login">
-              Login
-            </a>
-            <a className="btn btn-outline" href="/request-demo">
-              Book a Demo
-            </a>
-            <a className="btn btn-primary" href="/signup">
-              Start Free Trial
-            </a>
+            {currentUser ? (
+              <div className="user-profile-bar" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                <div
+                  className="user-profile-badge"
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "10px",
+                    background: "rgba(47, 95, 222, 0.08)",
+                    border: "1px solid rgba(47, 95, 222, 0.2)",
+                    padding: "6px 14px",
+                    borderRadius: "999px",
+                  }}
+                >
+                  <div
+                    className="avatar-circle"
+                    style={{
+                      width: "30px",
+                      height: "30px",
+                      borderRadius: "50%",
+                      background: "linear-gradient(135deg, #2F5FDE 0%, #10B981 100%)",
+                      color: "#FFFFFF",
+                      fontSize: "12px",
+                      fontWeight: 800,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      letterSpacing: "0.5px",
+                    }}
+                  >
+                    {getInitials(currentUser.name)}
+                  </div>
+                  <div className="user-text-info" style={{ display: "flex", flexDirection: "column", textAlign: "left" }}>
+                    <span style={{ fontSize: "13px", fontWeight: 700, color: "#101C36", lineHeight: 1.2 }}>
+                      {currentUser.name}
+                    </span>
+                    <span style={{ fontSize: "11px", color: "#5B6478", lineHeight: 1.2 }}>
+                      {currentUser.company || currentUser.workspaceUrl}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="btn btn-outline"
+                  style={{ padding: "8px 16px", fontSize: "13px", borderRadius: "999px", cursor: "pointer" }}
+                  title="Log out of partner workspace"
+                >
+                  Log Out
+                </button>
+              </div>
+            ) : (
+              <>
+                <a className="btn btn-outline" href="/login">
+                  Login
+                </a>
+                <a className="btn btn-outline" href="/request-demo">
+                  Book a Demo
+                </a>
+                <a className="btn btn-primary" href="/signup">
+                  Start Free Trial
+                </a>
+              </>
+            )}
+
             {/* Mobile Hamburger Toggle Button */}
             <button
               type="button"
@@ -363,15 +461,65 @@ export default function Home() {
         </div>
 
         <div className="mobile-drawer-cta">
-          <a className="btn btn-outline" href="/login" onClick={() => setIsMobileMenuOpen(false)}>
-            Login to Workspace
-          </a>
-          <a className="btn btn-outline" href="/request-demo" onClick={() => setIsMobileMenuOpen(false)}>
-            Book a Demo
-          </a>
-          <a className="btn btn-primary" href="/signup" onClick={() => setIsMobileMenuOpen(false)}>
-            Start Free Trial →
-          </a>
+          {currentUser ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px", width: "100%" }}>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "12px",
+                  padding: "12px",
+                  background: "#EAF0FF",
+                  borderRadius: "12px",
+                  textAlign: "left",
+                }}
+              >
+                <div
+                  style={{
+                    width: "36px",
+                    height: "36px",
+                    borderRadius: "50%",
+                    background: "linear-gradient(135deg, #2F5FDE 0%, #10B981 100%)",
+                    color: "#FFFFFF",
+                    fontWeight: 800,
+                    fontSize: "13px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {getInitials(currentUser.name)}
+                </div>
+                <div style={{ textAlign: "left" }}>
+                  <div style={{ fontWeight: 700, fontSize: "14px", color: "#101C36" }}>{currentUser.name}</div>
+                  <div style={{ fontSize: "12px", color: "#5B6478" }}>{currentUser.company || currentUser.workspaceUrl}</div>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={() => {
+                  handleLogout();
+                  setIsMobileMenuOpen(false);
+                }}
+                style={{ width: "100%", justifyContent: "center" }}
+              >
+                Log Out
+              </button>
+            </div>
+          ) : (
+            <>
+              <a className="btn btn-outline" href="/login" onClick={() => setIsMobileMenuOpen(false)}>
+                Login to Workspace
+              </a>
+              <a className="btn btn-outline" href="/request-demo" onClick={() => setIsMobileMenuOpen(false)}>
+                Book a Demo
+              </a>
+              <a className="btn btn-primary" href="/signup" onClick={() => setIsMobileMenuOpen(false)}>
+                Start Free Trial →
+              </a>
+            </>
+          )}
         </div>
       </aside>
 

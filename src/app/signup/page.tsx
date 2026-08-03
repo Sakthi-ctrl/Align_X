@@ -271,6 +271,18 @@ export default function SignupPage() {
       const data = await res.json();
 
       if (res.ok && data.success) {
+        const userObj = {
+          name: `${firstName.trim()} ${lastName.trim()}`,
+          email: email.trim(),
+          company: companyName.trim(),
+          workspaceUrl: data.data?.subdomain || `${companyName.toLowerCase().replace(/[^a-z0-9]/g, "")}.alignx.io`,
+          isLoggedIn: true,
+        };
+        try {
+          localStorage.setItem("alignx_user", JSON.stringify(userObj));
+        } catch (e) {
+          console.warn("Session storage error", e);
+        }
         setSignupSuccessData({
           workspaceName: data.data?.workspaceName || `${companyName} ChannelOS`,
           subdomain: data.data?.subdomain || "partner.alignx.io",
