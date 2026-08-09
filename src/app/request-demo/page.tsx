@@ -124,6 +124,10 @@ export default function RequestDemoPage() {
   const [tzSearchQuery, setTzSearchQuery] = useState<string>("");
   const tzDropdownRef = useRef<HTMLDivElement>(null);
 
+  // Add to Calendar Dropdown State
+  const [isCalDropdownOpen, setIsCalDropdownOpen] = useState<boolean>(false);
+  const calDropdownRef = useRef<HTMLDivElement>(null);
+
   // Step 2 Form State
   const [firstName, setFirstName] = useState<string>("");
   const [lastName, setLastName] = useState<string>("");
@@ -156,11 +160,14 @@ export default function RequestDemoPage() {
     setSelectedDate(formatDateKey(tomorrow));
   }, []);
 
-  // Close timezone dropdown on click outside
+  // Close timezone and calendar dropdowns on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (tzDropdownRef.current && !tzDropdownRef.current.contains(e.target as Node)) {
         setIsTzDropdownOpen(false);
+      }
+      if (calDropdownRef.current && !calDropdownRef.current.contains(e.target as Node)) {
+        setIsCalDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -305,6 +312,28 @@ export default function RequestDemoPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  // Generate Calendar Web Links
+  const getGoogleCalendarUrl = () => {
+    const title = encodeURIComponent("AlignX ChannelOS Platform Demo");
+    const details = encodeURIComponent(`Tailored 20-minute product walkthrough with AlignX ChannelOS channel architects.\n\nName: ${firstName} ${lastName}\nCompany: ${companyName}\nUse Case: ${useCase}`);
+    const location = encodeURIComponent("Online Video Meeting (Link provided via email)");
+    const startDateStr = (selectedDate || "2026-08-11").replace(/-/g, "");
+    const dates = `${startDateStr}T140000Z/${startDateStr}T143000Z`;
+
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
+  };
+
+  const getOutlookCalendarUrl = () => {
+    const title = encodeURIComponent("AlignX ChannelOS Platform Demo");
+    const body = encodeURIComponent(`Tailored 20-minute product walkthrough with AlignX ChannelOS channel architects.\n\nName: ${firstName} ${lastName}\nCompany: ${companyName}\nUse Case: ${useCase}`);
+    const location = encodeURIComponent("Online Video Meeting (Link provided via email)");
+    const startDateStr = (selectedDate || "2026-08-11").replace(/-/g, "");
+    const startdt = `${startDateStr}T14:00:00Z`;
+    const enddt = `${startDateStr}T14:30:00Z`;
+
+    return `https://outlook.office.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=${title}&body=${body}&location=${location}&startdt=${startdt}&enddt=${enddt}`;
   };
 
   // Generate .ics Calendar Invite File
@@ -477,19 +506,70 @@ END:VCALENDAR`;
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    className="btn-add-cal"
-                    onClick={handleDownloadICS}
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    Download Calendar Invite (.ics)
-                  </button>
+                  {/* ADD TO CALENDAR DROPDOWN */}
+                  <div className="add-cal-wrapper" ref={calDropdownRef} style={{ position: "relative", width: "100%", marginBottom: "14px" }}>
+                    <button
+                      type="button"
+                      className="btn-add-cal"
+                      onClick={() => setIsCalDropdownOpen(!isCalDropdownOpen)}
+                      aria-expanded={isCalDropdownOpen}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span>Add to Calendar</span>
+                      <span style={{ marginLeft: "4px", fontSize: "11px", transition: "transform 0.2s ease", transform: isCalDropdownOpen ? "rotate(180deg)" : "rotate(0deg)" }}>▾</span>
+                    </button>
+
+                    {isCalDropdownOpen && (
+                      <div className="add-cal-menu">
+                        <a
+                          href={getGoogleCalendarUrl()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="add-cal-item"
+                          onClick={() => setIsCalDropdownOpen(false)}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="#4285F4">
+                            <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/>
+                          </svg>
+                          Google Calendar
+                        </a>
+
+                        <a
+                          href={getOutlookCalendarUrl()}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="add-cal-item"
+                          onClick={() => setIsCalDropdownOpen(false)}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="#0078D4">
+                            <path d="M21 4H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H3V8h18v10z"/>
+                          </svg>
+                          Outlook / Office 365
+                        </a>
+
+                        <button
+                          type="button"
+                          className="add-cal-item"
+                          onClick={() => {
+                            handleDownloadICS();
+                            setIsCalDropdownOpen(false);
+                          }}
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F5FDE" strokeWidth="2.2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                          </svg>
+                          Download .ics File (Apple / Outlook)
+                        </button>
+                      </div>
+                    )}
+                  </div>
 
                   <Link href="/" className="btn-back-home">
                     Return to AlignX Homepage →
