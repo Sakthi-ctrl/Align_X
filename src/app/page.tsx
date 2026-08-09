@@ -221,6 +221,19 @@ const NAV_DROPDOWNS: Record<string, DropdownItem[]> = {
   ],
 };
 
+interface MigrationNode {
+  text: string;
+  icon: ReactNode;
+}
+
+interface MigrationTab {
+  chipIcon: ReactNode;
+  nodes: MigrationNode[];
+  title: string;
+  subtitle: string;
+  metrics: string;
+}
+
 const MIGRATION_DATA: Record<ChipType, MigrationTab> = {
   "Spreadsheets": {
     chipIcon: (
