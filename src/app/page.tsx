@@ -1,225 +1,11 @@
 "use client";
 
 import { useState, useEffect, useRef, ReactNode } from "react";
-import RoleSelector from "@/components/RoleSelector";
 
 type ChipType = "Spreadsheets" | "Shared Drives" | "Email Threads" | "Generic CRM" | "Others";
 type TagType = "Deal Registration" | "Partner Tiers" | "Rewards & Payouts" | "Enablement" | "Analytics";
 
-interface DropdownItem {
-  title: string;
-  desc: string;
-  href: string;
-  icon: ReactNode;
-}
 
-const NAV_DROPDOWNS: Record<string, DropdownItem[]> = {
-  Platform: [
-    {
-      title: "Dashboard",
-      desc: "Centralized partner management & revenue KPIs",
-      href: "#features",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="3" width="7" height="9" rx="1"/>
-          <rect x="14" y="3" width="7" height="5" rx="1"/>
-          <rect x="14" y="12" width="7" height="9" rx="1"/>
-          <rect x="3" y="16" width="7" height="5" rx="1"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Partners",
-      desc: "Partner directory, tiering rules & onboarding portal",
-      href: "#features",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-          <circle cx="9" cy="7" r="4"/>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Deals",
-      desc: "Automated deal registration & conflict prevention",
-      href: "#features",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-          <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Rewards",
-      desc: "Commissions, MDF allocations & payouts",
-      href: "#features",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="8" r="7"/>
-          <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Enablement",
-      desc: "Training, certifications & collateral hub",
-      href: "#features",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-        </svg>
-      ),
-    },
-  ],
-  Solutions: [
-    {
-      title: "For Distributors",
-      desc: "Multi-tiered channel management & volume scaling",
-      href: "#teams",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-        </svg>
-      ),
-    },
-    {
-      title: "For Resellers",
-      desc: "Co-selling, deal protection & enablement portal",
-      href: "#teams",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
-          <line x1="3" y1="6" x2="21" y2="6"/>
-          <path d="M16 10a4 4 0 0 1-8 0"/>
-        </svg>
-      ),
-    },
-    {
-      title: "For System Integrators",
-      desc: "Technical alignment, project tracking & joint delivery",
-      href: "#teams",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
-          <polyline points="2 17 12 22 22 17"/>
-          <polyline points="2 12 12 17 22 12"/>
-        </svg>
-      ),
-    },
-    {
-      title: "For Alliance Partners",
-      desc: "Strategic joint ventures, co-marketing & ecosystem",
-      href: "#teams",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-        </svg>
-      ),
-    },
-  ],
-  Resources: [
-    {
-      title: "Blog",
-      desc: "Latest insights, trends & strategy for PRM",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-          <line x1="16" y1="13" x2="8" y2="13"/>
-          <line x1="16" y1="17" x2="8" y2="17"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Guides",
-      desc: "Playbooks for scaling high-velocity channel programs",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Case Studies",
-      desc: "Real customer success stories & ROI benchmarks",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Help Center",
-      desc: "Knowledge base, FAQs & platform support documentation",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
-        </svg>
-      ),
-    },
-  ],
-  Company: [
-    {
-      title: "About",
-      desc: "Our mission to transform PRM — by Maxbyte Technologies",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Careers",
-      desc: "Join our team building the future of channel software",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
-          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Contact",
-      desc: "Get in touch with our enterprise partner team",
-      href: "#",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
-          <polyline points="22,6 12,13 2,6"/>
-        </svg>
-      ),
-    },
-    {
-      title: "Book a Demo",
-      desc: "Schedule a personalized 1-on-1 platform walkthrough",
-      href: "/request-demo",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-          <line x1="16" y1="2" x2="16" y2="6"/>
-          <line x1="8" y1="2" x2="8" y2="6"/>
-          <line x1="3" y1="10" x2="21" y2="10"/>
-        </svg>
-      ),
-    },
-  ],
-};
 
 interface MigrationNode {
   text: string;
@@ -463,55 +249,13 @@ const PROMPT_BRIEFS: Record<TagType, string> = {
 export default function Home() {
   const [activeChip, setActiveChip] = useState<ChipType>("Spreadsheets");
   const [activeTag, setActiveTag] = useState<TagType>("Deal Registration");
-  const [activeTeamCard, setActiveTeamCard] = useState<number | null>(null);
   const [promptInput, setPromptInput] = useState<string>(
     "Tell us what you manage — deal registration, partner tiers, rewards…"
   );
   const [isVideoModalOpen, setIsVideoModalOpen] = useState<boolean>(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState<boolean>(false);
 
-  // Dropdown navigation state
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [expandedMobileCategory, setExpandedMobileCategory] = useState<string | null>(null);
-  const dropdownTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const clickedDropdownRef = useRef<string | null>(null);
 
-  const handleMouseEnterDropdown = (key: string) => {
-    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
-    setActiveDropdown(key);
-  };
-
-  const handleMouseLeaveDropdown = () => {
-    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
-    dropdownTimeoutRef.current = setTimeout(() => {
-      if (!clickedDropdownRef.current) {
-        setActiveDropdown(null);
-      }
-    }, 300);
-  };
-
-  const handleDropdownButtonClick = (e: React.MouseEvent, key: string) => {
-    e.stopPropagation();
-    if (dropdownTimeoutRef.current) clearTimeout(dropdownTimeoutRef.current);
-
-    if (clickedDropdownRef.current === key) {
-      clickedDropdownRef.current = null;
-      setActiveDropdown(null);
-    } else {
-      clickedDropdownRef.current = key;
-      setActiveDropdown(key);
-    }
-  };
-
-  // Close dropdown on click outside
-  useEffect(() => {
-    const handleClickOutside = () => {
-      clickedDropdownRef.current = null;
-      setActiveDropdown(null);
-    };
-    window.addEventListener("click", handleClickOutside);
-    return () => window.removeEventListener("click", handleClickOutside);
-  }, []);
 
   // User Profile Session State
   const [currentUser, setCurrentUser] = useState<{
@@ -559,7 +303,6 @@ export default function Home() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (isMobileMenuOpen) setIsMobileMenuOpen(false);
-        setActiveDropdown(null);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -580,175 +323,18 @@ export default function Home() {
             <img src="/logo.png" alt="AlignX - Align · Accelerate · Scale" className="logo-img" />
           </a>
           <nav className="links">
-            {/* Platform Dropdown */}
-            <div
-              className="nav-item-dropdown"
-              onMouseEnter={() => handleMouseEnterDropdown("Platform")}
-              onMouseLeave={handleMouseLeaveDropdown}
-            >
-              <button
-                type="button"
-                className={`nav-link-btn ${activeDropdown === "Platform" ? "active" : ""}`}
-                onClick={(e) => handleDropdownButtonClick(e, "Platform")}
-                aria-expanded={activeDropdown === "Platform"}
-              >
-                Platform <span className="arrow">▾</span>
-              </button>
-
-              {activeDropdown === "Platform" && (
-                <div
-                  className="dropdown-popover"
-                  onMouseEnter={() => handleMouseEnterDropdown("Platform")}
-                  onMouseLeave={handleMouseLeaveDropdown}
-                >
-                  <div className="dropdown-grid">
-                    {NAV_DROPDOWNS.Platform.map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.href}
-                        className="dropdown-item-card"
-                        onClick={() => {
-                          clickedDropdownRef.current = null;
-                          setActiveDropdown(null);
-                        }}
-                      >
-                        <div className="dropdown-item-icon">{item.icon}</div>
-                        <div className="dropdown-item-content">
-                          <span className="dropdown-item-title">{item.title}</span>
-                          <span className="dropdown-item-desc">{item.desc}</span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                  <a
-                    href="/request-demo"
-                    className="dropdown-footer-banner"
-                    onClick={() => {
-                      clickedDropdownRef.current = null;
-                      setActiveDropdown(null);
-                    }}
-                  >
-                    <span className="dropdown-footer-text">Want a personalized platform tour?</span>
-                    <span className="dropdown-footer-action">Book Demo →</span>
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {/* Solutions Dropdown */}
-            <div
-              className="nav-item-dropdown"
-              onMouseEnter={() => handleMouseEnterDropdown("Solutions")}
-              onMouseLeave={handleMouseLeaveDropdown}
-            >
-              <button
-                type="button"
-                className={`nav-link-btn ${activeDropdown === "Solutions" ? "active" : ""}`}
-                onClick={(e) => handleDropdownButtonClick(e, "Solutions")}
-                aria-expanded={activeDropdown === "Solutions"}
-              >
-                Solutions <span className="arrow">▾</span>
-              </button>
-
-              {activeDropdown === "Solutions" && (
-                <div
-                  className="dropdown-popover"
-                  onMouseEnter={() => handleMouseEnterDropdown("Solutions")}
-                  onMouseLeave={handleMouseLeaveDropdown}
-                >
-                  <div className="dropdown-grid">
-                    {NAV_DROPDOWNS.Solutions.map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.href}
-                        className="dropdown-item-card"
-                        onClick={() => {
-                          clickedDropdownRef.current = null;
-                          setActiveDropdown(null);
-                        }}
-                      >
-                        <div className="dropdown-item-icon">{item.icon}</div>
-                        <div className="dropdown-item-content">
-                          <span className="dropdown-item-title">{item.title}</span>
-                          <span className="dropdown-item-desc">{item.desc}</span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                  <a
-                    href="#teams"
-                    className="dropdown-footer-banner"
-                    onClick={() => {
-                      clickedDropdownRef.current = null;
-                      setActiveDropdown(null);
-                    }}
-                  >
-                    <span className="dropdown-footer-text">Tailored ecosystem workflows</span>
-                    <span className="dropdown-footer-action">Explore Solutions →</span>
-                  </a>
-                </div>
-              )}
-            </div>
-
+            <a href="#features" className="nav-link-single">
+              Platform
+            </a>
+            <a href="#features" className="nav-link-single">
+              Solutions
+            </a>
             <a href="#security" className="nav-link-single">
               Security &amp; Admin
             </a>
-
-            {/* Resources Dropdown */}
-            <div
-              className="nav-item-dropdown"
-              onMouseEnter={() => handleMouseEnterDropdown("Resources")}
-              onMouseLeave={handleMouseLeaveDropdown}
-            >
-              <button
-                type="button"
-                className={`nav-link-btn ${activeDropdown === "Resources" ? "active" : ""}`}
-                onClick={(e) => handleDropdownButtonClick(e, "Resources")}
-                aria-expanded={activeDropdown === "Resources"}
-              >
-                Resources <span className="arrow">▾</span>
-              </button>
-
-              {activeDropdown === "Resources" && (
-                <div
-                  className="dropdown-popover"
-                  onMouseEnter={() => handleMouseEnterDropdown("Resources")}
-                  onMouseLeave={handleMouseLeaveDropdown}
-                >
-                  <div className="dropdown-grid">
-                    {NAV_DROPDOWNS.Resources.map((item, idx) => (
-                      <a
-                        key={idx}
-                        href={item.href}
-                        className="dropdown-item-card"
-                        onClick={() => {
-                          clickedDropdownRef.current = null;
-                          setActiveDropdown(null);
-                        }}
-                      >
-                        <div className="dropdown-item-icon">{item.icon}</div>
-                        <div className="dropdown-item-content">
-                          <span className="dropdown-item-title">{item.title}</span>
-                          <span className="dropdown-item-desc">{item.desc}</span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                  <a
-                    href="#"
-                    className="dropdown-footer-banner"
-                    onClick={() => {
-                      clickedDropdownRef.current = null;
-                      setActiveDropdown(null);
-                    }}
-                  >
-                    <span className="dropdown-footer-text">Looking for PRM documentation?</span>
-                    <span className="dropdown-footer-action">Visit Help Center →</span>
-                  </a>
-                </div>
-              )}
-            </div>
-
+            <a href="#" className="nav-link-single">
+              Resources
+            </a>
             <a href="#" className="nav-link-single">
               Pricing
             </a>
@@ -808,9 +394,6 @@ export default function Home() {
               </div>
             ) : (
               <>
-                <a className="btn btn-outline" href="/login">
-                  Login
-                </a>
                 <a className="btn btn-outline" href="/request-demo">
                   Book a Demo
                 </a>
@@ -858,44 +441,20 @@ export default function Home() {
             </button>
           </div>
           <nav className="mobile-nav-links">
-            {["Platform", "Solutions", "Resources"].map((category) => (
-              <div key={category} className="mobile-accordion-group">
-                <button
-                  type="button"
-                  className="mobile-accordion-btn"
-                  onClick={() =>
-                    setExpandedMobileCategory(expandedMobileCategory === category ? null : category)
-                  }
-                >
-                  <span>{category}</span>
-                  <span className={`accordion-arrow ${expandedMobileCategory === category ? "open" : ""}`}>
-                    ▾
-                  </span>
-                </button>
-                {expandedMobileCategory === category && (
-                  <div className="mobile-accordion-sublinks">
-                    {NAV_DROPDOWNS[category].map((sub, idx) => (
-                      <a
-                        key={idx}
-                        href={sub.href}
-                        className="mobile-sublink-item"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
-                        <span className="sub-icon">{sub.icon}</span>
-                        <div style={{ display: "flex", flexDirection: "column" }}>
-                          <span style={{ fontWeight: 600, fontSize: "14px", color: "#101C36" }}>
-                            {sub.title}
-                          </span>
-                          <span style={{ fontSize: "11px", color: "#5B6478" }}>{sub.desc}</span>
-                        </div>
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
+            <a href="#features" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Platform</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#features" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Solutions</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
             <a href="#security" onClick={() => setIsMobileMenuOpen(false)}>
               <span>Security &amp; Admin</span>
+              <span style={{ opacity: 0.5 }}>→</span>
+            </a>
+            <a href="#" onClick={() => setIsMobileMenuOpen(false)}>
+              <span>Resources</span>
               <span style={{ opacity: 0.5 }}>→</span>
             </a>
             <a href="#" onClick={() => setIsMobileMenuOpen(false)}>
@@ -954,9 +513,6 @@ export default function Home() {
             </div>
           ) : (
             <>
-              <a className="btn btn-outline" href="/login" onClick={() => setIsMobileMenuOpen(false)}>
-                Login to Workspace
-              </a>
               <a className="btn btn-outline" href="/request-demo" onClick={() => setIsMobileMenuOpen(false)}>
                 Book a Demo
               </a>
@@ -972,17 +528,15 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-inner">
           <div className="badge-pill">
-            <span className="dot"></span> Built for Distributors, Resellers
-            &amp; System Integrators · Multi-Tenant · Enterprise-Ready
+            <span className="dot"></span> AlignX ChannelOS · Built for Distributors, Resellers &amp; System Integrators · Enterprise-Ready
           </div>
           <h1>
-            Partner Relationship Management, where{" "}
+            Partner Relationship Management (ChannelOS), where{" "}
             <span>Channel Teams &amp; Partners</span> work as one
           </h1>
           <p className="sub">
-            One platform to align your partners, accelerate deal registration,
-            and scale revenue — from onboarding to payout, in a single source of
-            truth.
+            AlignX ChannelOS is the unified platform to align your partners, accelerate deal registration,
+            and scale revenue — from onboarding to payout, in a single source of truth.
           </p>
           <div className="hero-ctas">
             <a
@@ -1297,41 +851,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------------- TEAMS (TAILWIND + FLOATING CROSS ANIMATED DECORATIVE ICONS) ---------------- */}
-      <RoleSelector />
 
-      {/* ---------------- PROOF ---------------- */}
-      <section className="proof">
-        <div className="wrap">
-          <div className="proof-card">
-            <div className="proof-left">
-              <p>
-                AlignX ChannelOS gives channel teams one live view of pipeline,
-                partner health, and revenue attainment — the same numbers sales,
-                partner managers, and the executive team are already looking at,
-                updated in real time.
-              </p>
-              <div className="who">
-                Inside the platform · Executive Dashboard
-              </div>
-            </div>
-            <div className="proof-stats">
-              <div className="proof-stat">
-                <div className="num">$6.7M</div>
-                <div className="lbl">active pipeline tracked</div>
-              </div>
-              <div className="proof-stat">
-                <div className="num">12</div>
-                <div className="lbl">partner tiers &amp; types managed</div>
-              </div>
-              <div className="proof-stat">
-                <div className="num">100%</div>
-                <div className="lbl">win-rate visibility on closed deals</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* ---------------- LEADER / SECURITY ---------------- */}
       <section className="leader" id="security">
@@ -1374,53 +894,57 @@ export default function Home() {
                 Connect the tools your channel team already runs on.
               </p>
               <div className="integrations-grid">
-                <div className="integration-icon-card" title="Freshdesk">
-                  <img
-                    alt="freshdesk"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/home/2026/freshdesk-logo.svg"
-                  />
-                </div>
                 <div className="integration-icon-card" title="Salesforce">
-                  <img
-                    alt="salesforce"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/source/rev-f498a27/document360.com/wp-content/themes/document360/images/home/2026/salesforce-logo.svg"
-                  />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z" fill="#00A1E0"/>
+                  </svg>
                 </div>
-                <div className="integration-icon-card" title="Zendesk">
-                  <img
-                    alt="zendesk"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/source/rev-f498a27/document360.com/wp-content/themes/document360/images/home/2026/zendesk-logo.svg"
-                  />
-                </div>
-                <div className="integration-icon-card" title="Intercom">
-                  <img
-                    alt="intercom"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/integrations/new/integrtaion-intercom.png"
-                  />
-                </div>
-                <div className="integration-icon-card" title="Microsoft Teams">
-                  <img
-                    alt="teams"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/integrations/new/integrtaion-teams.png"
-                  />
+                <div className="integration-icon-card" title="HubSpot">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#FF7A59">
+                    <path d="M18.8 7.3c-.6 0-1.1.4-1.3.9l-2.6-1.5c.1-.4.1-.7.1-1.1 0-1.8-1.5-3.3-3.3-3.3S8.4 3.8 8.4 5.6c0 .4.1.7.1 1.1L5.9 8.2c-.2-.5-.7-.9-1.3-.9-1 0-1.8.8-1.8 1.8s.8 1.8 1.8 1.8c.6 0 1.1-.4 1.3-.9l2.6 1.5c-.1.4-.1.7-.1 1.1 0 1.8 1.5 3.3 3.3 3.3s3.3-1.5 3.3-3.3c0-.4-.1-.7-.1-1.1l2.6-1.5c.2.5.7.9 1.3.9 1 0 1.8-.8 1.8-1.8s-.8-1.8-1.8-1.8zm-7.1 7.3c-1 0-1.8-.8-1.8-1.8s.8-1.8 1.8-1.8 1.8.8 1.8 1.8-.8 1.8-1.8 1.8z"/>
+                  </svg>
                 </div>
                 <div className="integration-icon-card" title="Slack">
-                  <img
-                    alt="slack"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/integrations/new/integrtaion-slack.png"
-                  />
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zm1.271 0a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z" fill="#E01E5A"/>
+                    <path d="M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zm0 1.271a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z" fill="#36C5F0"/>
+                    <path d="M18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zm-1.27 0a2.528 2.528 0 0 1-2.522 2.521 2.527 2.527 0 0 1-2.521-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.521 2.522v6.312z" fill="#2EB67D"/>
+                    <path d="M15.165 18.956a2.528 2.528 0 0 1 2.521 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zm0-1.27a2.527 2.527 0 0 1-2.52-2.522 2.527 2.527 0 0 1 2.52-2.521h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.521h-6.313z" fill="#ECB22E"/>
+                  </svg>
                 </div>
-                <div className="integration-icon-card" title="Chrome Extension">
-                  <img
-                    alt="Chrome"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/integrations/new/integrtaion-chrome.png"
-                  />
+                <div className="integration-icon-card" title="Microsoft Teams">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M16.5 7.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="#505AC9"/>
+                    <path d="M19 9.5h-5a1.5 1.5 0 0 0-1.5 1.5v4.5c0 1.1.9 2 2 2h4.5a1.5 1.5 0 0 0 1.5-1.5V11a1.5 1.5 0 0 0-1.5-1.5z" fill="#505AC9"/>
+                    <path d="M10.5 5.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="#7B83EB"/>
+                    <rect x="2" y="7" width="12" height="13" rx="2" fill="#7B83EB"/>
+                    <path d="M6 10.5h4v1.5H8.8v4.5H7.2V12H6v-1.5z" fill="#FFFFFF"/>
+                  </svg>
                 </div>
-                <div className="integration-icon-card" title="Google Analytics">
-                  <img
-                    alt="Google Analytics"
-                    src="https://cdn-ilegghe.nitrocdn.com/rLpJsPUzYfyLnxRWWmzyWdCZYRPoOLYJ/assets/images/optimized/rev-f498a27/document360.com/wp-content/themes/document360/images/integrations/new/integrtaion-ga.png"
-                  />
+                <div className="integration-icon-card" title="Zendesk">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="#03363D">
+                    <path d="M12 2L2 12h10V2zm0 20l10-10H12v10zM2 14c0 4.418 3.582 8 8 8V14H2zm12-4c0-4.418 3.582-8 8-8v8h-8z"/>
+                  </svg>
+                </div>
+                <div className="integration-icon-card" title="Intercom">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <rect width="24" height="24" rx="6" fill="#1F8CEB"/>
+                    <path d="M7 8h2v8H7zm4-2h2v12h-2zm4 2h2v8h-2z" fill="#FFFFFF"/>
+                  </svg>
+                </div>
+                <div className="integration-icon-card" title="Google Workspace">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+                  </svg>
+                </div>
+                <div className="integration-icon-card" title="Zapier">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <rect width="24" height="24" rx="6" fill="#FF4F00"/>
+                    <path d="M11 4h2v16h-2zm-6.14 3.5l1.41-1.41 11.31 11.31-1.41 1.41zm14.14 0l1.41 1.41-11.31 11.31-1.41-1.41zM4 11h16v2H4z" fill="#FFFFFF"/>
+                  </svg>
                 </div>
               </div>
             </div>

@@ -2648,11 +2648,14 @@ h3 {
   border-color: rgba(47, 95, 222, 0.3);
 }
 
-.integration-icon-card img {
+.integration-icon-card img,
+.integration-icon-card svg {
+  width: 28px;
+  height: 28px;
   max-height: 28px;
-  width: auto;
-  max-width: 100%;
+  max-width: 28px;
   object-fit: contain;
+  display: block;
 }
 
 /* ---------------- FLOATING CROSS ANIMATIONS ---------------- */
